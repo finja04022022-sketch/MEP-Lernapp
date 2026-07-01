@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEP Focus - IT-Systemelektroniker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+            --accent: #ffffff;
+            --border: #333333;
+            --interactive: #2a2a2a;
+            --gym: #f59e0b;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px 15px;
+            line-height: 1.6;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+        .header h1 { margin: 0; font-size: 1.8rem; font-weight: 600; }
+        .header p { margin-top: 5px; color: var(--text-muted); font-size: 1rem; }
+        
+        .day-block {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .day-summary {
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .day-summary::-webkit-details-marker { display: none; }
+        .day-title-wrap { display: flex; align-items: center; gap: 12px; }
+        .done-checkbox { width: 22px; height: 22px; accent-color: var(--accent); cursor: pointer; }
+        .day-content { padding: 0 15px 15px 15px; border-top: 1px solid var(--border); }
+
+        .section { margin-top: 20px; padding-left: 10px; border-left: 2px solid var(--border); }
+        .section h3 { margin-top: 0; font-size: 1rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+        .section ul { margin: 0; padding-left: 20px; }
+        .section li { padding: 4px 0; }
+        
+        .gym-box h3 { margin-top: 0; color: var(--gym); }
+        .gym-box ul { margin: 0; padding-left: 20px; }
+        .gym-box li { padding: 4px 0; }
+        .gym-box strong { color: var(--gym); font-weight: 600; letter-spacing: 0.3px; }
+
+        /* Videos */
+        .video-group { margin-bottom: 20px; }
+        .video-group h4 { margin: 0 0 10px 0; font-size: 0.95rem; font-weight: normal; color: var(--text-main); }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; margin-bottom: 8px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .video-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--interactive);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .video-btn:hover { border-color: var(--accent); background-color: #333; }
+
+        /* Active Recall */
+        .recall-section {
+            background-color: rgba(255,255,255,0.02);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .shuffle-btn {
+            background: var(--gym);
+            color: #fff;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        .recall-question {
+            background-color: var(--interactive);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            padding: 15px;
+            cursor: pointer;
+            display: none; /* hidden by default, shown via JS */
+        }
+        .question-text { font-weight: 500; margin-bottom: 10px; }
+        .answer-reveal {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border);
+            color: #4ade80;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        .recall-question.open .answer-reveal { display: block; }
+        .tap-hint { font-size: 0.8rem; color: var(--text-muted); text-align: right; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>MEP Focus</h1>
+        <p>IT-Systemelektroniker | 90 Punkte</p>
+        <button onclick="copyPrompt()" class="shuffle-btn" style="width: auto; display: inline-flex; margin-top: 15px; background: #333; padding: 6px 12px; font-size: 0.85rem;"><i class="fas fa-copy"></i> Prüfer-Prompt kopieren</button>
+    </div>
+
+    <!-- Tag 1 -->
+    <details class="day-block" id="day-1">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 1: Grundlagen & Schutzklassen</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-1')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>Wirkleistung (W):</strong> Leistet die echte Arbeit (P).</li>
+                    <li><strong>Blindleistung (var):</strong> Baut Felder auf, belastet das Netz (Q).</li>
+                    <li><strong>Scheinleistung (VA):</strong> Vektorsumme. Das, was das Netz liefern muss (S).</li>
+                    <li><strong>IP20 vs IP54:</strong> IP20 = Innen. IP54 = Außen (HÜP).</li>
+                    <li><strong>SK I (Schutzerdung):</strong> Kaltgeräte, 3-polig (L, N, PE).</li>
+                    <li><strong>SK II (Schutzisolierung):</strong> Eurostecker. Darf NIEMALS an den PE!</li>
+                    <li><strong>SK III (Schutzkleinspannung):</strong> SELV/PELV. < 50 V AC / 120 V DC.</li>
+                </ul>
+            </div>
+            
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group">
+                    <div class="video-container"><iframe src="https://www.youtube.com/embed/OeEmlh_aOdg?vq=tiny" frameborder="0" allowfullscreen></iframe></div>
+                </div>
+                <div class="video-group">
+                    <div class="video-container"><iframe src="https://www.youtube.com/embed/fY8Ri-fCq-c?vq=tiny" frameborder="0" allowfullscreen></iframe></div>
+                </div>
+            </div>
+
+            <div class="section recall-section">
+                <h3>Active Recall (Zufallsgenerator)</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                
+                <div class="recall-question" onclick="this.classList.toggle('open')">
+                    <div class="question-text">Warum werden USV-Anlagen für Serverschränke in VA und nicht in Watt angegeben?</div>
+                    <div class="tap-hint">Tippen für Antwort</div><div class="answer-reveal">Weil Server (Schaltnetzteile) Blindleistung erzeugen. Die USV und Zuleitungen müssen für die gesamte Scheinleistung (VA) - Wirk- und Blindleistung - ausgelegt sein.</div>
+                </div>
+                <div class="recall-question" onclick="this.classList.toggle('open')">
+                    <div class="question-text">Dürfen Sie an einem defekten Laptop-Netzteil (SK II) einen Schutzleiter anschließen?</div>
+                    <div class="tap-hint">Tippen für Antwort</div><div class="answer-reveal">Nein! SK II Geräte haben eine doppelte Isolierung. Ein PE-Anschluss würde dieses Schutzkonzept zerstören.</div>
+                </div>
+                <div class="recall-question" onclick="this.classList.toggle('open')">
+                    <div class="question-text">Welche Schutzklasse nutzt Power over Ethernet (PoE)?</div>
+                    <div class="tap-hint">Tippen für Antwort</div><div class="answer-reveal">Schutzklasse III (Schutzkleinspannung, SELV).</div>
+                </div>
+                <div class="recall-question" onclick="this.classList.toggle('open')">
+                    <div class="question-text">Warum darf man den Eurostecker (SK II) beliebig herum in die Steckdose stecken?</div>
+                    <div class="tap-hint">Tippen für Antwort</div><div class="answer-reveal">Weil bei einer doppelten Isolierung kein PE gebraucht wird und das Gehäuse voll isoliert ist. Intern ist es egal, wo L und N anliegen.</div>
+                </div>
+                <div class="recall-question" onclick="this.classList.toggle('open')">
+                    <div class="question-text">Was ist der Unterschied zwischen IP20 und IP54?</div>
+                    <div class="tap-hint">Tippen für Antwort</div><div class="answer-reveal">IP20 bietet nur Schutz vor Berührung (Finger), kein Wasserschutz. IP54 bietet Staubschutz und Schutz vor Spritzwasser aus allen Richtungen.</div>
+                </div>
+                <div class="recall-question" onclick="this.classList.toggle('open')">
+                    <div class="question-text">Was passiert physikalisch im Kabel bei Blindleistung?</div>
+                    <div class="tap-hint">Tippen für Antwort</div><div class="answer-reveal">Die Energie pendelt im Wechselstromnetz ständig zwischen Erzeuger und Verbraucher hin und her, um Magnetfelder aufzubauen, ohne echte nutzbare Arbeit zu leisten.</div>
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Tag 2 -->
+    <details class="day-block" id="day-2">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 2: 5 Regeln & VDE 0100-410</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-2')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>Die 5 Regeln:</strong> 1. Freischalten, 2. Sichern, 3. Spannungsfreiheit, 4. Erden, 5. Abdecken.</li>
+                    <li><strong>SELV:</strong> Schutzkleinspannung, ungeerdet!</li>
+                    <li><strong>PELV:</strong> Schutzkleinspannung, geerdet!</li>
+                </ul>
+            </div>
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/JTOq883WYXU?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/dg4CLbC6EAY?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+            </div>
+            <div class="section recall-section">
+                <h3>Active Recall</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum reicht LS-Schalter nicht für "Freischalten" am Rack?</div><div class="answer-reveal">Weil die USV-Anlage sofort 230V aus ihren Batterien liefert. Man muss auch die USV trennen.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Unterschied SELV / PELV?</div><div class="answer-reveal">SELV ist ungeerdet. PELV ist geerdet (z.B. EMV).</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum ist Abschaltung abhängig vom PE?</div><div class="answer-reveal">Ohne intakten PE kann der Fehlerstrom nicht zurückfließen und wird nicht groß genug für den LS-Schalter.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum ist ein Phasenprüfer (Lügenstift) streng verboten?</div><div class="answer-reveal">Er ist extrem unzuverlässig (z.B. bei Gummisohlen) und darf laut VDE nicht für Regel 3 genutzt werden. Nur Duspol!</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Darf man Regel 4 (Erden) weglassen?</div><div class="answer-reveal">Bei Anlagen unter 1000V darf sie oft weggelassen werden, AUSSER es droht Rückspannung durch z.B. USV-Anlagen!</div></div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Tag 3 -->
+    <details class="day-block" id="day-3">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 3: Netzformen & EMV</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-3')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>TN-C:</strong> PEN-Leiter. Tod für Datennetze!</li>
+                    <li><strong>TN-C-S:</strong> PEN wird in PE und N aufgeteilt.</li>
+                    <li><strong>IT-Netz:</strong> Isoliert. Erster Fehler führt nicht zum Ausfall.</li>
+                    <li><strong>ZPA:</strong> Zusätzlicher Potentialausgleich.</li>
+                </ul>
+            </div>
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/5-_s_vrzclg?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/JmliBQyXozo?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+            </div>
+            <div class="section recall-section">
+                <h3>Active Recall</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum ist TN-C Albtraum für Schirmung?</div><div class="answer-reveal">Der Rückstrom sucht sich den Weg über die Netzwerkschirmung = vagabundierende Ströme.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Was passiert im IT-Netz beim 1. Fehler?</div><div class="answer-reveal">Nichts! Da ungeerdet, schließt sich kein Stromkreis. Anlage läuft weiter.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">SPA vs FPA?</div><div class="answer-reveal">SPA schützt Menschen (Personenschutz). FPA sorgt für störungsfreie Daten (EMV).</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum dürfen N und PE im TN-C-S Netz nie wieder zusammengeführt werden?</div><div class="answer-reveal">Weil sonst Betriebsstrom über den PE fließen würde, was FI-Schalter auslöst und vagabundierende Ströme erzeugt.</div></div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Tag 4 -->
+    <details class="day-block" id="day-4">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 4: FI, Selektivität & SPD</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-4')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>FI Typ B:</strong> Allstromsensitiv! Pflicht bei USV.</li>
+                    <li><strong>LS Typ C:</strong> Für hohe Einschaltströme.</li>
+                    <li><strong>SPD:</strong> Typ 1 (Blitz), Typ 2 (Überspannung), Typ 3 (Gerät).</li>
+                </ul>
+            </div>
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/dOr3vrsI34U?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/VyAdMa7FaAw?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+            </div>
+            <div class="section recall-section">
+                <h3>Active Recall</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Gefahr von Gleichstrom für FI Typ A?</div><div class="answer-reveal">Der Ringkern wird magnetisiert und erblindet für gefährliche Wechselströme.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum reicht ein LS-Schalter alleine nicht für den Brandschutz?</div><div class="answer-reveal">Ein LS schützt nur das Kabel. Gefährliche Kriechströme, die Brände auslösen, erkennt nur ein RCD (FI).</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum LS Typ C für Server?</div><div class="answer-reveal">Wegen dem massiven Inrush-Current (Einschaltstrom) der Kondensatoren in den Netzteilen.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">SPD Typ 3 in Steckdose ohne Typ 1/2?</div><div class="answer-reveal">Bringt nichts bei Blitzeinschlag. Die gewaltige Energie sprengt den feinen Typ 3 einfach weg.</div></div>
+            </div>
+        </div>
+    </details>
+    
+    <!-- Tag 5 -->
+    <details class="day-block" id="day-5">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 5: USV & Redundanz</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-5')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>Spannungsabfall:</strong> Max 3%.</li>
+                    <li><strong>VFD:</strong> 10ms Umschaltzeit. <strong>VI:</strong> 2-4ms.</li>
+                    <li><strong>VFI:</strong> Dauerwandler, 0ms.</li>
+                </ul>
+            </div>
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/lsn4darP5TA?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/Hs4CaB_eeMI?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+            </div>
+            <div class="section recall-section">
+                <h3>Active Recall</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Unterschied VI und VFI?</div><div class="answer-reveal">VI filtert und schaltet auf Akku (ms). VFI wandelt dauerhaft (AC->DC->AC) = 0ms Umschaltzeit.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Zwei redundante Netzteile an selber PDU?</div><div class="answer-reveal">Falsch! Single Point of Failure. Die Netzteile müssen auf getrennte Stromkreise (A/B Feed).</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum Cat6 Kupfer von 230V trennen?</div><div class="answer-reveal">Das 50Hz Magnetfeld des Stromkabels induziert Störspannungen in die Datenleitung.</div></div>
+            </div>
+        </div>
+    </details>
+    
+    <!-- Tag 6 -->
+    <details class="day-block" id="day-6">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 6: PoE, Dämpfung</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-6')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>Schräglage:</strong> Hohe Frequenzen stark gedämpft.</li>
+                    <li><strong>JXP-Entzerrer:</strong> Zieht Signal gerade.</li>
+                    <li><strong>PoE Hitze:</strong> Kabelbündel überhitzen!</li>
+                </ul>
+            </div>
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/NNm75mMCY1Q?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/2aWmyPjUZPs?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+            </div>
+            <div class="section recall-section">
+                <h3>Active Recall</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">PoE++ im dicken Kabelbündel?</div><div class="answer-reveal">Wärmestau! Die inneren Kabel werden die Hitze nicht los, Isolierung schmilzt = Brandgefahr.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Wie funktioniert JXP-Entzerrer?</div><div class="answer-reveal">Er dämpft künstlich die tiefen Frequenzen ab, damit das Signal insgesamt wieder linear (wenn auch schwächer) wird.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Bedeutung von +3 dB?</div><div class="answer-reveal">Es bedeutet eine Verdopplung der Leistung. (Bzw. bei -3 dB eine Halbierung).</div></div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Tag 7 -->
+    <details class="day-block" id="day-7">
+        <summary class="day-summary">
+            <div class="day-title-wrap"><i class="fas fa-calendar-day"></i> Tag 7: VDE 0100-600</div>
+            <input type="checkbox" class="done-checkbox" onclick="event.stopPropagation(); saveProgress(this, 'day-7')">
+        </summary>
+        <div class="day-content">
+            <div class="section gym-box">
+                <h3><i class="fas fa-dumbbell"></i> Gym-Bullets</h3>
+                <ul>
+                    <li><strong>Reihenfolge:</strong> 1. Besichtigen, 2. Erproben, 3. Messen.</li>
+                    <li><strong>Iso-Messung:</strong> 500 V DC. Server abklemmen!</li>
+                    <li><strong>Schleifenimpedanz (Zs):</strong> Extrem klein für Kurzschlussstrom.</li>
+                </ul>
+            </div>
+            <div class="section">
+                <h3>Videos</h3>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/NcBdZjJ7z_o?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+                <div class="video-group"><div class="video-container"><iframe src="https://www.youtube.com/embed/UZnf_VDywr0?vq=tiny" frameborder="0" allowfullscreen></iframe></div></div>
+            </div>
+            <div class="section recall-section">
+                <h3>Active Recall</h3>
+                <button class="shuffle-btn" onclick="shuffleActiveRecall(this.closest('.recall-section'))"><i class="fas fa-random"></i> Neue 3 Fragen ziehen</button>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum Server bei Iso-Messung abklemmen?</div><div class="answer-reveal">Die 500V DC der Messung zerstören den Überspannungsschutz in den Server-Netzteilen.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Was misst man bei Isolationsmessung?</div><div class="answer-reveal">Man prüft mit Hochspannung, ob es Kurzschlüsse zwischen den Leitern oder zum PE (Gehäuse) gibt.</div></div>
+                <div class="recall-question" onclick="this.classList.toggle('open')"><div class="question-text">Warum muss PE extrem niederohmig sein?</div><div class="answer-reveal">Damit bei einem Gehäuseschluss der Kurzschlussstrom hoch genug wird, um den LS-Schalter sofort (<0,4s) rauszuhauen.</div></div>
+            </div>
+        </div>
+    </details>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Restore checkboxes
+            document.querySelectorAll('.done-checkbox').forEach(box => {
+                const dayId = box.closest('.day-block').id;
+                box.checked = localStorage.getItem('mep_' + dayId) === 'true';
+            });
+            // Initialize Active Recall pools
+            document.querySelectorAll('.recall-section').forEach(section => {
+                shuffleActiveRecall(section);
+            });
+        });
+
+        function saveProgress(checkbox, dayId) {
+            localStorage.setItem('mep_' + dayId, checkbox.checked);
+        }
+
+        function shuffleActiveRecall(section) {
+            const questions = Array.from(section.querySelectorAll('.recall-question'));
+            // Hide all and close them
+            questions.forEach(q => { 
+                q.style.display = 'none'; 
+                q.classList.remove('open'); 
+            });
+            // Shuffle array
+            questions.sort(() => 0.5 - Math.random());
+            // Pick 3 (or all if less than 3)
+            const count = Math.min(3, questions.length);
+            for(let i=0; i<count; i++) {
+                questions[i].style.display = 'block';
+            }
+        }
+
+        function copyPrompt() {
+            const text = `Hallo Antigravity,
+ich bin voll in der Vorbereitung auf meine mündliche Ergänzungsprüfung (MEP) als IT-Systemelektroniker (Ziel: 90 Punkte / Note 2). Ich habe mir bereits eine eigene Lern-App für die Struktur gebaut, die meine täglichen Themen (Tag 1–7) abdeckt.
+
+Unsere Rahmenbedingungen für das Training:
+Mein Ziel sind zwingend 90 Punkte. Die IHK-Berechnung (schriftlich 2:1 mündlich) verzeiht keine Schwächen.
+Ich spreche bereits sehr sicher. Ich brauche kein Sprechtraining, sondern knallharte fachliche Tiefe und Transferwissen.
+Meine Lern-App liefert mir die Basis-Struktur (Gym-Bullets & aktive Fragen). Deine Aufgabe ist es, diese Basis als dein Fundament zu nutzen und sie im Dialog zu prüfen.
+
+Deine Rolle als mein strenger Lehrer/Prüfer:
+Wenn ich dich zu einem bestimmten Tag (1–7) kontaktiere, gehst du über den Inhalt der App hinaus. Du stellst mir keine einfachen Abfragefragen, sondern komplexe Transferfragen (Note-2-Niveau).
+Du prüfst, ob ich die Zusammenhänge verstanden habe.
+Wenn meine Antwort zu oberflächlich ist, korrigierst du mich erbarmungslos und forderst Präzision.
+Du agierst ab jetzt als mein persönlicher Mentor, der mich zur Bestleistung treibt.`;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Prüfer-Prompt in die Zwischenablage kopiert! Du kannst ihn nun überall einfügen.');
+            });
+        }
+    </script>
+</body>
+</html>
